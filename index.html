@@ -11,6 +11,8 @@
     color: #f1f1f1;
     overflow-x: hidden;
   }
+  a { color: inherit; text-decoration: none; }
+
   /* ===== HEADER ===== */
   .header {
     position: fixed;
@@ -33,8 +35,8 @@
   }
   .icon-btn:hover { background: #272727; }
   .logo { display: flex; align-items: center; gap: 2px; cursor: pointer; padding: 18px 14px 18px 2px; }
-  .logo svg { width: 90px; height: 20px; }
-  .logo .country-code { font-size: 10px; color: #aaa; margin-left: -2px; margin-top: -10px; }
+  .logo svg { width: 90px; height: 20px; pointer-events: none; }
+  .logo .country-code { font-size: 10px; color: #aaa; margin-left: -2px; margin-top: -10px; pointer-events: none; }
   .header-center { flex: 1; display: flex; align-items: center; justify-content: center; max-width: 728px; margin: 0 auto; }
   .search-container { display: flex; flex: 1; max-width: 600px; height: 40px; }
   .search-input {
@@ -91,10 +93,13 @@
   .sidebar-item svg { width: 24px; height: 24px; flex-shrink: 0; }
   .sidebar-item span { font-size: 14px; }
   .sidebar-heading { padding: 8px 24px 4px 24px; font-size: 16px; font-weight: 500; color: #f1f1f1; }
-  .sidebar-heading.muted { color: #aaaaaa; font-size: 14px; }
 
-  /* ===== MAIN ===== */
+  /* ===== PAGES ===== */
   .main { margin-left: 240px; margin-top: 56px; min-height: calc(100vh - 56px); }
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ===== HOME PAGE ===== */
   .chips-bar {
     position: sticky; top: 56px; background: #0f0f0f;
     padding: 12px 24px; display: flex; gap: 12px;
@@ -109,120 +114,150 @@
   .chip:hover { background: #3f3f3f; }
   .chip.active { background: #f1f1f1; color: #0f0f0f; }
   
-  /* ===== VIDEO GRID ===== */
   .content-area { padding: 24px; }
   .video-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
     gap: 16px 12px;
   }
-  .video-card {
-    cursor: pointer;
-    display: flex;
-    flex-direction: column;
-  }
+  .video-card { cursor: pointer; display: flex; flex-direction: column; }
   .thumb-wrapper {
-    position: relative;
-    width: 100%;
-    padding-bottom: 56.25%; /* 16:9 Aspect Ratio */
-    border-radius: 12px;
-    overflow: hidden;
-    background: #272727;
+    position: relative; width: 100%; padding-bottom: 56.25%;
+    border-radius: 12px; overflow: hidden; background: #272727;
   }
   .thumb-wrapper img {
-    position: absolute;
-    top: 0; left: 0; width: 100%; height: 100%;
-    object-fit: cover;
-    transition: transform 0.3s ease;
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    object-fit: cover; transition: transform 0.3s ease;
   }
-  .video-card:hover .thumb-wrapper img {
-    transform: scale(1.05);
-  }
+  .video-card:hover .thumb-wrapper img { transform: scale(1.05); }
   .duration {
-    position: absolute;
-    bottom: 8px; right: 8px;
-    background: rgba(0,0,0,0.8);
-    color: #fff;
-    font-size: 12px;
-    font-weight: 500;
-    padding: 3px 4px;
-    border-radius: 4px;
+    position: absolute; bottom: 8px; right: 8px;
+    background: rgba(0,0,0,0.8); color: #fff;
+    font-size: 12px; font-weight: 500; padding: 3px 4px; border-radius: 4px;
   }
-  .video-info {
-    display: flex;
-    margin-top: 12px;
-    gap: 12px;
-  }
+  .video-info { display: flex; margin-top: 12px; gap: 12px; }
   .channel-avatar {
-    width: 36px; height: 36px;
-    border-radius: 50%;
-    background: #555;
-    flex-shrink: 0;
-    overflow: hidden;
+    width: 36px; height: 36px; border-radius: 50%;
+    background: #555; flex-shrink: 0; overflow: hidden;
   }
   .channel-avatar img { width: 100%; height: 100%; object-fit: cover; }
   .video-meta { flex: 1; min-width: 0; }
   .video-title {
-    font-size: 14px;
-    font-weight: 500;
-    color: #f1f1f1;
-    margin-bottom: 4px;
-    line-height: 1.4;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
+    font-size: 14px; font-weight: 500; color: #f1f1f1;
+    margin-bottom: 4px; line-height: 1.4; display: -webkit-box;
+    -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
   }
-  .video-channel {
-    font-size: 12px;
-    color: #aaaaaa;
-    margin-bottom: 2px;
-  }
-  .video-stats {
-    font-size: 12px;
-    color: #aaaaaa;
-  }
+  .video-channel { font-size: 12px; color: #aaaaaa; margin-bottom: 2px; }
+  .video-stats { font-size: 12px; color: #aaaaaa; }
 
-  /* ===== MODAL PLAYER ===== */
-  .modal-overlay {
-    display: none;
-    position: fixed;
-    top: 0; left: 0; width: 100%; height: 100%;
-    background: rgba(0,0,0,0.9);
-    z-index: 2000;
-    justify-content: center;
-    align-items: center;
-    flex-direction: column;
+  /* ===== WATCH PAGE ===== */
+  .watch-container {
+    display: grid;
+    grid-template-columns: 1fr 402px;
+    gap: 24px;
+    padding: 24px;
+    max-width: 1800px;
+    margin: 0 auto;
   }
-  .modal-overlay.active { display: flex; }
-  .modal-player {
-    width: 90vw;
-    max-width: 1280px;
-    aspect-ratio: 16/9;
+  .watch-main { min-width: 0; }
+  .watch-player {
+    position: relative;
+    width: 100%;
+    padding-bottom: 56.25%;
     background: #000;
-    box-shadow: 0 4px 30px rgba(0,0,0,0.5);
     border-radius: 12px;
     overflow: hidden;
   }
-  .modal-player iframe {
-    width: 100%;
-    height: 100%;
+  .watch-player iframe {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
     border: none;
   }
-  .close-btn {
-    position: absolute;
-    top: 20px; right: 20px;
-    background: rgba(255,255,255,0.1);
-    border: none; color: #fff;
-    font-size: 24px;
-    width: 48px; height: 48px;
-    border-radius: 50%;
-    cursor: pointer;
-    display: flex; align-items: center; justify-content: center;
-    transition: background 0.2s;
+  .watch-title {
+    font-size: 20px;
+    font-weight: 500;
+    margin: 12px 0 8px 0;
+    line-height: 1.4;
   }
-  .close-btn:hover { background: rgba(255,255,255,0.2); }
+  .watch-info-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #272727;
+  }
+  .watch-stats { font-size: 14px; color: #aaa; }
+  .watch-actions { display: flex; gap: 8px; }
+  .action-btn {
+    background: #272727; color: #f1f1f1; border: none;
+    padding: 8px 16px; border-radius: 18px; cursor: pointer;
+    font-size: 14px; font-weight: 500; display: flex; align-items: center; gap: 6px;
+  }
+  .action-btn:hover { background: #3f3f3f; }
+  .action-btn svg { width: 20px; height: 20px; }
+  .like-dislike-group {
+    display: flex; background: #272727; border-radius: 18px; overflow: hidden;
+  }
+  .like-dislike-group .action-btn { background: transparent; border-radius: 0; padding: 8px 16px; }
+  .like-dislike-group .action-btn:first-child { border-right: 1px solid #3f3f3f; border-radius: 18px 0 0 18px; }
 
+  .channel-row {
+    display: flex; align-items: center; gap: 16px;
+    padding: 12px 0;
+  }
+  .channel-row .channel-avatar { width: 48px; height: 48px; }
+  .channel-info { flex: 1; }
+  .channel-name { font-size: 16px; font-weight: 500; margin-bottom: 4px; display: flex; align-items: center; gap: 4px;}
+  .channel-subcount { font-size: 13px; color: #aaa; }
+  .subscribe-btn {
+    background: #f1f1f1; color: #0f0f0f; border: none;
+    padding: 9px 16px; border-radius: 18px; cursor: pointer;
+    font-size: 14px; font-weight: 500;
+  }
+  .subscribe-btn:hover { background: #d9d9d9; }
+
+  .description-box {
+    background: #272727; border-radius: 12px; padding: 12px 16px;
+    font-size: 14px; color: #f1f1f1; margin-top: 12px; cursor: pointer;
+  }
+  .desc-stats { font-weight: 500; margin-bottom: 8px; font-size: 14px; color: #aaaaaa;}
+  .desc-text {
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+    overflow: hidden; line-height: 1.5;
+  }
+
+  /* ===== RECOMMENDED VIDEOS SIDEBAR ===== */
+  .rec-list { display: flex; flex-direction: column; gap: 8px; }
+  .rec-card {
+    display: flex; gap: 8px; cursor: pointer; padding: 4px;
+    border-radius: 12px; transition: background 0.15s;
+  }
+  .rec-card:hover { background: #272727; }
+  .rec-thumb {
+    position: relative; width: 168px; min-width: 168px; height: 94px;
+    border-radius: 8px; overflow: hidden; background: #272727;
+  }
+  .rec-thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .rec-thumb .duration { font-size: 11px; padding: 2px 3px; bottom: 4px; right: 4px;}
+  .rec-info { flex: 1; min-width: 0; padding-top: 4px; }
+  .rec-title {
+    font-size: 14px; font-weight: 500; color: #f1f1f1; margin-bottom: 4px;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+    overflow: hidden; line-height: 1.3;
+  }
+  .rec-channel { font-size: 12px; color: #aaaaaa; margin-bottom: 2px; }
+  .rec-stats { font-size: 12px; color: #aaaaaa; }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 1000px) {
+    .watch-container { grid-template-columns: 1fr; }
+    .rec-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+    .rec-card { flex-direction: column; }
+    .rec-thumb { width: 100%; min-width: 0; height: auto; padding-bottom: 56.25%; position: relative; }
+    .rec-thumb img { position: absolute; }
+  }
   @media (max-width: 900px) {
     .sidebar { display: none; }
     .main { margin-left: 0; }
@@ -230,7 +265,7 @@
   @media (max-width: 600px) {
     .header-center { display: none; }
     .header-left { min-width: auto; }
-    .modal-player { width: 100vw; height: 40vh; aspect-ratio: unset; border-radius: 0; }
+    .watch-actions { width: 100%; justify-content: space-between; }
   }
 </style>
 </head>
@@ -242,7 +277,7 @@
     <button class="icon-btn" aria-label="Menu">
       <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M21 6H3V5h18v1zm0 5H3v1h18v-1zm0 6H3v1h18v-1z"/></svg>
     </button>
-    <div class="logo">
+    <div class="logo" onclick="goHome()">
       <svg viewBox="0 0 90 20" xmlns="http://www.w3.org/2000/svg">
         <g>
           <path d="M27.9727 3.12324C27.6435 1.89323 26.6768 0.926623 25.4468 0.597366C23.2197 2.24288e-07 14.285 0 14.285 0C14.285 0 5.35042 2.24288e-07 3.12323 0.597366C1.89323 0.926623 0.926623 1.89323 0.597366 3.12324C2.24288e-07 5.35042 0 10 0 10C0 10 2.24288e-07 14.6496 0.597366 16.8768C0.926623 18.1068 1.89323 19.0734 3.12323 19.4026C5.35042 20 14.285 20 14.285 20C14.285 20 23.2197 20 25.4468 19.4026C26.6768 19.0734 27.6435 18.1068 27.9727 16.8768C28.5701 14.6496 28.5701 10 28.5701 10C28.5701 10 28.5677 5.35042 27.9727 3.12324Z" fill="#FF0000"/>
@@ -290,7 +325,7 @@
 <!-- ============ SIDEBAR ============ -->
 <aside class="sidebar">
   <div class="sidebar-section">
-    <div class="sidebar-item active">
+    <div class="sidebar-item active" onclick="goHome()">
       <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 4l-9 7v9h6v-6h6v6h6v-9l-9-7z"/></svg>
       <span>Home</span>
     </div>
@@ -355,276 +390,274 @@
   </div>
 </aside>
 
-<!-- ============ MAIN ============ -->
+<!-- ============ MAIN APP ============ -->
 <main class="main">
-  <div class="chips-bar">
-    <div class="chip active">All</div>
-    <div class="chip">Gaming</div>
-    <div class="chip">Music</div>
-    <div class="chip">Live</div>
-    <div class="chip">Mixes</div>
-    <div class="chip">Computer programming</div>
-    <div class="chip">Playlists</div>
-    <div class="chip">JavaScript</div>
-    <div class="chip">Web development</div>
-    <div class="chip">Recently uploaded</div>
-    <div class="chip">Watched</div>
-    <div class="chip">New to you</div>
-    <div class="chip">Roblox</div>
-    <div class="chip">Lo-fi</div>
+  
+  <!-- HOME PAGE -->
+  <div class="page active" id="homePage">
+    <div class="chips-bar">
+      <div class="chip active">All</div>
+      <div class="chip">Gaming</div>
+      <div class="chip">Music</div>
+      <div class="chip">Live</div>
+      <div class="chip">Mixes</div>
+      <div class="chip">Computer programming</div>
+      <div class="chip">Playlists</div>
+      <div class="chip">JavaScript</div>
+      <div class="chip">Web development</div>
+      <div class="chip">Recently uploaded</div>
+      <div class="chip">Watched</div>
+      <div class="chip">New to you</div>
+      <div class="chip">Roblox</div>
+      <div class="chip">Lo-fi</div>
+    </div>
+    <div class="content-area">
+      <div class="video-grid" id="videoGrid"></div>
+    </div>
   </div>
 
-  <div class="content-area">
-    <div class="video-grid" id="videoGrid">
-      <!-- Hardcoded Video 1 -->
-      <div class="video-card" onclick="playVideo('dQw4w9WgXcQ')">
-        <div class="thumb-wrapper">
-          <img src="https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg" loading="lazy">
-          <span class="duration">3:33</span>
+  <!-- WATCH PAGE -->
+  <div class="page" id="watchPage">
+    <div class="watch-container">
+      <div class="watch-main">
+        <div class="watch-player">
+          <iframe id="videoPlayer" src="" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
         </div>
-        <div class="video-info">
-          <div class="channel-avatar">
-            <img src="https://yt3.ggpht.com/ytc/AIdro_kdJ5XCPdSU37PfY1bIVm3F3vK0IQNTB6ZfWm6JTrsVQA=s88-c-k-c0x00ffffff-no-rj" alt="Rick Astley">
+        <h1 class="watch-title" id="watchTitle"></h1>
+        <div class="watch-info-bar">
+          <div class="watch-stats" id="watchStats"></div>
+          <div class="watch-actions">
+            <div class="like-dislike-group">
+              <button class="action-btn">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.77 11h-4.23l1.52-4.94C16.38 5.03 15.54 4 14.38 4c-.58 0-1.14.24-1.52.65L7 11H3v10h4h1h9.43c1.06 0 1.98-.67 2.19-1.61l1.34-6C21.23 12.15 20.18 11 18.77 11zM7 20H4v-8h3v8zm12.98-6.83l-1.34 6c-.1.48-.61.83-1.21.83H8v-8.61l5.6-6.06c.19-.21.48-.33.78-.33.27 0 .5.11.64.3.07.1.15.26.09.47l-1.52 4.94L13.18 12h1.35h4.23c.41 0 .8.17 1.03.46.12.15.25.4.18.71z"/></svg>
+                1.5M
+              </button>
+              <button class="action-btn">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17 4h-1H6.57C5.5 4 4.59 4.67 4.38 5.61l-1.34 6C2.77 12.85 3.82 14 5.23 14h4.23l-1.52 4.94C7.62 19.97 8.46 21 9.62 21c.58 0 1.14-.24 1.52-.65L17 14h4V4h-4zm-6.4 15.67c-.19.21-.48.33-.78.33-.27 0-.5-.11-.64-.3-.07-.1-.15-.26-.09-.47l1.52-4.94.4-1.29H9.61H5.23c-.41 0-.8-.17-1.03-.46-.12-.15-.25-.4-.18-.71l1.34-6c.1-.48.61-.83 1.21-.83H16v8.61l-5.4 6.06zM17 13V5h3v8h-3z"/></svg>
+              </button>
+            </div>
+            <button class="action-btn">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M15 5.63L20.66 12 15 18.37V14h-1c-3.96 0-7.14 1-9.75 3.09 1.84-5.31 5.11-7.78 11.25-8.09V5.63M14 3v6C6.22 9.41 3 13.5 3 21c2.78-3.97 6.44-6 11-6v6l8-9-8-9z"/></svg>
+              Share
+            </button>
+            <button class="action-btn">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 10H3v2h11v-2zm0-4H3v2h11V6zM3 16h7v-2H3v2zm11.41 6L17 19.41 19.59 22 21 20.59 18.41 18 21 15.41 19.59 14 17 16.59 14.41 14 13 15.41 15.59 18 13 20.59 14.41 22z"/></svg>
+              Save
+            </button>
           </div>
-          <div class="video-meta">
-            <div class="video-title">Rick Astley - Never Gonna Give You Up (Official Music Video)</div>
-            <div class="video-channel">Rick Astley</div>
-            <div class="video-stats">1.5B views • 14 years ago</div>
+        </div>
+        <div class="channel-row">
+          <div class="channel-avatar">
+            <img id="watchAvatar" src="" alt="Channel Avatar">
+          </div>
+          <div class="channel-info">
+            <div class="channel-name" id="watchChannel"></div>
+            <div class="channel-subcount">1.5M subscribers</div>
+          </div>
+          <button class="subscribe-btn">Subscribe</button>
+        </div>
+        <div class="description-box">
+          <div class="desc-stats" id="watchDescStats"></div>
+          <div class="desc-text">
+            This is the official music video for the track. Click on the description to see more details about the upload, hashtags, and related links.
           </div>
         </div>
       </div>
-
-      <!-- Hardcoded Video 2 -->
-      <div class="video-card" onclick="playVideo('9bZkp7q19f0')">
-        <div class="thumb-wrapper">
-          <img src="https://i.ytimg.com/vi/9bZkp7q19f0/hqdefault.jpg" loading="lazy">
-          <span class="duration">4:13</span>
-        </div>
-        <div class="video-info">
-          <div class="channel-avatar">
-            <img src="https://yt3.ggpht.com/ytc/AIdro_kdJ5XCPdSU37PfY1bIVm3F3vK0IQNTB6ZfWm6JTrsVQA=s88-c-k-c0x00ffffff-no-rj" alt="PSY">
-          </div>
-          <div class="video-meta">
-            <div class="video-title">PSY - GANGNAM STYLE (강남스타일) M/V</div>
-            <div class="video-channel">officialpsy</div>
-            <div class="video-stats">4.9B views • 12 years ago</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Hardcoded Video 3 -->
-      <div class="video-card" onclick="playVideo('kJQP7kiw5Fk')">
-        <div class="thumb-wrapper">
-          <img src="https://i.ytimg.com/vi/kJQP7kiw5Fk/hqdefault.jpg" loading="lazy">
-          <span class="duration">4:42</span>
-        </div>
-        <div class="video-info">
-          <div class="channel-avatar">
-            <img src="https://yt3.ggpht.com/ytc/AIdro_kdJ5XCPdSU37PfY1bIVm3F3vK0IQNTB6ZfWm6JTrsVQA=s88-c-k-c0x00ffffff-no-rj" alt="Luis Fonsi">
-          </div>
-          <div class="video-meta">
-            <div class="video-title">Luis Fonsi - Despacito ft. Daddy Yankee</div>
-            <div class="video-channel">LuisFonsiVEVO</div>
-            <div class="video-stats">8.2B views • 7 years ago</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Hardcoded Video 4 -->
-      <div class="video-card" onclick="playVideo('JGwWNGJdvx8')">
-        <div class="thumb-wrapper">
-          <img src="https://i.ytimg.com/vi/JGwWNGJdvx8/hqdefault.jpg" loading="lazy">
-          <span class="duration">3:54</span>
-        </div>
-        <div class="video-info">
-          <div class="channel-avatar">
-            <img src="https://yt3.ggpht.com/ytc/AIdro_kdJ5XCPdSU37PfY1bIVm3F3vK0IQNTB6ZfWm6JTrsVQA=s88-c-k-c0x00ffffff-no-rj" alt="Ed Sheeran">
-          </div>
-          <div class="video-meta">
-            <div class="video-title">Ed Sheeran - Shape of You (Official Music Video)</div>
-            <div class="video-channel">Ed Sheeran</div>
-            <div class="video-stats">6.1B views • 8 years ago</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Hardcoded Video 5 -->
-      <div class="video-card" onclick="playVideo('OPf0YbXqDm0')">
-        <div class="thumb-wrapper">
-          <img src="https://i.ytimg.com/vi/OPf0YbXqDm0/hqdefault.jpg" loading="lazy">
-          <span class="duration">4:23</span>
-        </div>
-        <div class="video-info">
-          <div class="channel-avatar">
-            <img src="https://yt3.ggpht.com/ytc/AIdro_kdJ5XCPdSU37PfY1bIVm3F3vK0IQNTB6ZfWm6JTrsVQA=s88-c-k-c0x00ffffff-no-rj" alt="Mark Ronson">
-          </div>
-          <div class="video-meta">
-            <div class="video-title">Mark Ronson - Uptown Funk (Official Video) ft. Bruno Mars</div>
-            <div class="video-channel">Mark Ronson</div>
-            <div class="video-stats">4.7B views • 9 years ago</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Hardcoded Video 6 -->
-      <div class="video-card" onclick="playVideo('RgKAFK5djSk')">
-        <div class="thumb-wrapper">
-          <img src="https://i.ytimg.com/vi/RgKAFK5djSk/hqdefault.jpg" loading="lazy">
-          <span class="duration">3:57</span>
-        </div>
-        <div class="video-info">
-          <div class="channel-avatar">
-            <img src="https://yt3.ggpht.com/ytc/AIdro_kdJ5XCPdSU37PfY1bIVm3F3vK0IQNTB6ZfWm6JTrsVQA=s88-c-k-c0x00ffffff-no-rj" alt="Wiz Khalifa">
-          </div>
-          <div class="video-meta">
-            <div class="video-title">Wiz Khalifa - See You Again ft. Charlie Puth [Official Video] Furious 7</div>
-            <div class="video-channel">Wiz Khalifa</div>
-            <div class="video-stats">5.9B views • 9 years ago</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Hardcoded Video 7 -->
-      <div class="video-card" onclick="playVideo('fJ9rUzIMcZQ')">
-        <div class="thumb-wrapper">
-          <img src="https://i.ytimg.com/vi/fJ9rUzIMcZQ/hqdefault.jpg" loading="lazy">
-          <span class="duration">5:59</span>
-        </div>
-        <div class="video-info">
-          <div class="channel-avatar">
-            <img src="https://yt3.ggpht.com/ytc/AIdro_kdJ5XCPdSU37PfY1bIVm3F3vK0IQNTB6ZfWm6JTrsVQA=s88-c-k-c0x00ffffff-no-rj" alt="Queen">
-          </div>
-          <div class="video-meta">
-            <div class="video-title">Queen – Bohemian Rhapsody (Official Video Remastered)</div>
-            <div class="video-channel">Queen Official</div>
-            <div class="video-stats">1.6B views • 15 years ago</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Hardcoded Video 8 -->
-      <div class="video-card" onclick="playVideo('2Vv-BfVoq4g')">
-        <div class="thumb-wrapper">
-          <img src="https://i.ytimg.com/vi/2Vv-BfVoq4g/hqdefault.jpg" loading="lazy">
-          <span class="duration">4:41</span>
-        </div>
-        <div class="video-info">
-          <div class="channel-avatar">
-            <img src="https://yt3.ggpht.com/ytc/AIdro_kdJ5XCPdSU37PfY1bIVm3F3vK0IQNTB6ZfWm6JTrsVQA=s88-c-k-c0x00ffffff-no-rj" alt="Ed Sheeran">
-          </div>
-          <div class="video-meta">
-            <div class="video-title">Ed Sheeran - Perfect (Official Music Video)</div>
-            <div class="video-channel">Ed Sheeran</div>
-            <div class="video-stats">3.6B views • 7 years ago</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Hardcoded Video 9 -->
-      <div class="video-card" onclick="playVideo('pRpeEdMmmQ0')">
-        <div class="thumb-wrapper">
-          <img src="https://i.ytimg.com/vi/pRpeEdMmmQ0/hqdefault.jpg" loading="lazy">
-          <span class="duration">3:31</span>
-        </div>
-        <div class="video-info">
-          <div class="channel-avatar">
-            <img src="https://yt3.ggpht.com/ytc/AIdro_kdJ5XCPdSU37PfY1bIVm3F3vK0IQNTB6ZfWm6JTrsVQA=s88-c-k-c0x00ffffff-no-rj" alt="Shakira">
-          </div>
-          <div class="video-meta">
-            <div class="video-title">Shakira - Waka Waka (This Time for Africa) (The Official 2010 FIFA World Cup™ Song)</div>
-            <div class="video-channel">shakiraVEVO</div>
-            <div class="video-stats">3.5B views • 14 years ago</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Hardcoded Video 10 -->
-      <div class="video-card" onclick="playVideo('CevxZvSJLk8')">
-        <div class="thumb-wrapper">
-          <img src="https://i.ytimg.com/vi/CevxZvSJLk8/hqdefault.jpg" loading="lazy">
-          <span class="duration">3:46</span>
-        </div>
-        <div class="video-info">
-          <div class="channel-avatar">
-            <img src="https://yt3.ggpht.com/ytc/AIdro_kdJ5XCPdSU37PfY1bIVm3F3vK0IQNTB6ZfWm6JTrsVQA=s88-c-k-c0x00ffffff-no-rj" alt="Katy Perry">
-          </div>
-          <div class="video-meta">
-            <div class="video-title">Katy Perry - Roar (Official)</div>
-            <div class="video-channel">Katy Perry</div>
-            <div class="video-stats">3.7B views • 11 years ago</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Hardcoded Video 11 -->
-      <div class="video-card" onclick="playVideo('09R8_2nJtjg')">
-        <div class="thumb-wrapper">
-          <img src="https://i.ytimg.com/vi/09R8_2nJtjg/hqdefault.jpg" loading="lazy">
-          <span class="duration">5:01</span>
-        </div>
-        <div class="video-info">
-          <div class="channel-avatar">
-            <img src="https://yt3.ggpht.com/ytc/AIdro_kdJ5XCPdSU37PfY1bIVm3F3vK0IQNTB6ZfWm6JTrsVQA=s88-c-k-c0x00ffffff-no-rj" alt="Maroon 5">
-          </div>
-          <div class="video-meta">
-            <div class="video-title">Maroon 5 - Sugar (Official Music Video)</div>
-            <div class="video-channel">Maroon 5</div>
-            <div class="video-stats">3.9B views • 9 years ago</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Hardcoded Video 12 -->
-      <div class="video-card" onclick="playVideo('YQHsXMglC9A')">
-        <div class="thumb-wrapper">
-          <img src="https://i.ytimg.com/vi/YQHsXMglC9A/hqdefault.jpg" loading="lazy">
-          <span class="duration">6:07</span>
-        </div>
-        <div class="video-info">
-          <div class="channel-avatar">
-            <img src="https://yt3.ggpht.com/ytc/AIdro_kdJ5XCPdSU37PfY1bIVm3F3vK0IQNTB6ZfWm6JTrsVQA=s88-c-k-c0x00ffffff-no-rj" alt="Adele">
-          </div>
-          <div class="video-meta">
-            <div class="video-title">Adele - Hello (Official Music Video)</div>
-            <div class="video-channel">Adele</div>
-            <div class="video-stats">3.4B views • 9 years ago</div>
-          </div>
-        </div>
+      
+      <div class="rec-list" id="recList">
+        <!-- Recommendations injected here -->
       </div>
     </div>
   </div>
+
 </main>
 
-<!-- ============ VIDEO MODAL ============ -->
-<div class="modal-overlay" id="videoModal" onclick="closeVideo(event)">
-  <button class="close-btn" onclick="closeVideo(event)">✕</button>
-  <div class="modal-player" onclick="event.stopPropagation()">
-    <iframe id="videoPlayer" src="" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
-  </div>
-</div>
-
 <script>
-  // Video Modal Functions
-  function playVideo(id) {
-    const modal = document.getElementById('videoModal');
-    const player = document.getElementById('videoPlayer');
+  // Video Data
+  const videos = [
+    {
+      id: 'dQw4w9WgXcQ',
+      title: 'Rick Astley - Never Gonna Give You Up (Official Music Video)',
+      channel: 'Rick Astley',
+      avatar: 'https://ui-avatars.com/api/?name=Rick+Astley&background=0f0f0f&color=fff&rounded=true&size=128',
+      views: '1.5B views',
+      time: '14 years ago',
+      duration: '3:33'
+    },
+    {
+      id: '9bZkp7q19f0',
+      title: 'PSY - GANGNAM STYLE (강남스타일) M/V',
+      channel: 'officialpsy',
+      avatar: 'https://ui-avatars.com/api/?name=PSY&background=0f0f0f&color=fff&rounded=true&size=128',
+      views: '4.9B views',
+      time: '12 years ago',
+      duration: '4:13'
+    },
+    {
+      id: 'kJQP7kiw5Fk',
+      title: 'Luis Fonsi - Despacito ft. Daddy Yankee',
+      channel: 'LuisFonsiVEVO',
+      avatar: 'https://ui-avatars.com/api/?name=Luis+Fonsi&background=0f0f0f&color=fff&rounded=true&size=128',
+      views: '8.2B views',
+      time: '7 years ago',
+      duration: '4:42'
+    },
+    {
+      id: 'JGwWNGJdvx8',
+      title: 'Ed Sheeran - Shape of You (Official Music Video)',
+      channel: 'Ed Sheeran',
+      avatar: 'https://ui-avatars.com/api/?name=Ed+Sheeran&background=0f0f0f&color=fff&rounded=true&size=128',
+      views: '6.1B views',
+      time: '8 years ago',
+      duration: '3:54'
+    },
+    {
+      id: 'OPf0YbXqDm0',
+      title: 'Mark Ronson - Uptown Funk (Official Video) ft. Bruno Mars',
+      channel: 'Mark Ronson',
+      avatar: 'https://ui-avatars.com/api/?name=Mark+Ronson&background=0f0f0f&color=fff&rounded=true&size=128',
+      views: '4.7B views',
+      time: '9 years ago',
+      duration: '4:23'
+    },
+    {
+      id: 'RgKAFK5djSk',
+      title: 'Wiz Khalifa - See You Again ft. Charlie Puth [Official Video] Furious 7',
+      channel: 'Wiz Khalifa',
+      avatar: 'https://ui-avatars.com/api/?name=Wiz+Khalifa&background=0f0f0f&color=fff&rounded=true&size=128',
+      views: '5.9B views',
+      time: '9 years ago',
+      duration: '3:57'
+    },
+    {
+      id: 'fJ9rUzIMcZQ',
+      title: 'Queen – Bohemian Rhapsody (Official Video Remastered)',
+      channel: 'Queen Official',
+      avatar: 'https://ui-avatars.com/api/?name=Queen&background=0f0f0f&color=fff&rounded=true&size=128',
+      views: '1.6B views',
+      time: '15 years ago',
+      duration: '5:59'
+    },
+    {
+      id: '2Vv-BfVoq4g',
+      title: 'Ed Sheeran - Perfect (Official Music Video)',
+      channel: 'Ed Sheeran',
+      avatar: 'https://ui-avatars.com/api/?name=Ed+Sheeran&background=0f0f0f&color=fff&rounded=true&size=128',
+      views: '3.6B views',
+      time: '7 years ago',
+      duration: '4:41'
+    },
+    {
+      id: 'pRpeEdMmmQ0',
+      title: 'Shakira - Waka Waka (This Time for Africa) (The Official 2010 FIFA World Cup™ Song)',
+      channel: 'shakiraVEVO',
+      avatar: 'https://ui-avatars.com/api/?name=Shakira&background=0f0f0f&color=fff&rounded=true&size=128',
+      views: '3.5B views',
+      time: '14 years ago',
+      duration: '3:31'
+    },
+    {
+      id: 'CevxZvSJLk8',
+      title: 'Katy Perry - Roar (Official)',
+      channel: 'Katy Perry',
+      avatar: 'https://ui-avatars.com/api/?name=Katy+Perry&background=0f0f0f&color=fff&rounded=true&size=128',
+      views: '3.7B views',
+      time: '11 years ago',
+      duration: '3:46'
+    },
+    {
+      id: '09R8_2nJtjg',
+      title: 'Maroon 5 - Sugar (Official Music Video)',
+      channel: 'Maroon 5',
+      avatar: 'https://ui-avatars.com/api/?name=Maroon+5&background=0f0f0f&color=fff&rounded=true&size=128',
+      views: '3.9B views',
+      time: '9 years ago',
+      duration: '5:01'
+    },
+    {
+      id: 'YQHsXMglC9A',
+      title: 'Adele - Hello (Official Music Video)',
+      channel: 'Adele',
+      avatar: 'https://ui-avatars.com/api/?name=Adele&background=0f0f0f&color=fff&rounded=true&size=128',
+      views: '3.4B views',
+      time: '9 years ago',
+      duration: '6:07'
+    }
+  ];
+
+  // Render Home Page Grid
+  const grid = document.getElementById('videoGrid');
+  videos.forEach(video => {
+    const card = document.createElement('div');
+    card.className = 'video-card';
+    card.onclick = () => playVideo(video.id);
     
-    // Add autoplay=1 to auto play, and vq=hd1080 to request highest quality
-    player.src = `https://www.youtube.com/embed/${id}?autoplay=1&vq=hd1080&rel=0`;
-    modal.classList.add('active');
-    document.body.style.overflow = 'hidden';
+    const thumbUrl = `https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`;
+    
+    card.innerHTML = `
+      <div class="thumb-wrapper">
+        <img src="${thumbUrl}" loading="lazy">
+        <span class="duration">${video.duration}</span>
+      </div>
+      <div class="video-info">
+        <div class="channel-avatar">
+          <img src="${video.avatar}" alt="${video.channel}">
+        </div>
+        <div class="video-meta">
+          <div class="video-title">${video.title}</div>
+          <div class="video-channel">${video.channel}</div>
+          <div class="video-stats">${video.views} • ${video.time}</div>
+        </div>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+
+  // Page Navigation
+  function goHome() {
+    document.getElementById('homePage').classList.add('active');
+    document.getElementById('watchPage').classList.remove('active');
+    document.getElementById('videoPlayer').src = ''; // Stop video playback
+    window.scrollTo(0, 0);
   }
 
-  function closeVideo(event) {
-    // Only close if clicking the overlay or the close button
-    if (event.target.classList.contains('modal-overlay') || event.target.classList.contains('close-btn')) {
-      const modal = document.getElementById('videoModal');
-      const player = document.getElementById('videoPlayer');
-      
-      player.src = ''; // Stop the video immediately
-      modal.classList.remove('active');
-      document.body.style.overflow = 'auto';
-    }
+  function playVideo(id) {
+    const video = videos.find(v => v.id === id);
+    if (!video) return;
+
+    // Switch Pages
+    document.getElementById('homePage').classList.remove('active');
+    document.getElementById('watchPage').classList.add('active');
+    window.scrollTo(0, 0);
+
+    // Update Player & Info
+    document.getElementById('videoPlayer').src = `https://www.youtube.com/embed/${id}?autoplay=1&vq=hd1080&rel=0`;
+    document.getElementById('watchTitle').innerText = video.title;
+    document.getElementById('watchStats').innerText = `${video.views} • ${video.time}`;
+    document.getElementById('watchDescStats').innerText = `${video.views} • ${video.time}`;
+    document.getElementById('watchChannel').innerText = video.channel;
+    document.getElementById('watchAvatar').src = video.avatar;
+
+    // Update Recommendations
+    const recList = document.getElementById('recList');
+    recList.innerHTML = '';
+    videos.filter(v => v.id !== id).forEach(rec => {
+      const recCard = document.createElement('div');
+      recCard.className = 'rec-card';
+      recCard.onclick = () => playVideo(rec.id);
+      recCard.innerHTML = `
+        <div class="rec-thumb">
+          <img src="https://i.ytimg.com/vi/${rec.id}/hqdefault.jpg" loading="lazy">
+          <span class="duration">${rec.duration}</span>
+        </div>
+        <div class="rec-info">
+          <div class="rec-title">${rec.title}</div>
+          <div class="rec-channel">${rec.channel}</div>
+          <div class="rec-stats">${rec.views} • ${rec.time}</div>
+        </div>
+      `;
+      recList.appendChild(recCard);
+    });
   }
 
   // Chip toggle
@@ -642,18 +675,8 @@
     item.addEventListener('click', () => {
       items.forEach(i => i.classList.remove('active'));
       item.classList.add('active');
+      if (item.querySelector('span').innerText === 'Home') goHome();
     });
-  });
-
-  // Close modal with Escape key
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') {
-      const modal = document.getElementById('videoModal');
-      if (modal.classList.contains('active')) {
-        const fakeEvent = { target: modal };
-        closeVideo(fakeEvent);
-      }
-    }
   });
 </script>
 
