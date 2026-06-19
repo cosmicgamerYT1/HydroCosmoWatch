@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>YouTube</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "YouTube Sans", "Roboto", Arial, sans-serif;
+    background: #0f0f0f;
+    color: #f1f1f1;
+    overflow-x: hidden;
+  }
+  /* ===== HEADER ===== */
+  .header {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    background: #0f0f0f;
+    z-index: 1000;
+  }
+  .header-left { display: flex; align-items: center; gap: 16px; min-width: 169px; }
+  .icon-btn {
+    width: 40px; height: 40px;
+    border: none; background: transparent;
+    border-radius: 50%; color: #f1f1f1;
+    cursor: pointer; display: flex;
+    align-items: center; justify-content: center;
+    transition: background 0.15s;
+  }
+  .icon-btn:hover { background: #272727; }
+  .logo { display: flex; align-items: center; gap: 2px; cursor: pointer; padding: 18px 14px 18px 2px; }
+  .logo svg { width: 90px; height: 20px; }
+  .logo .country-code { font-size: 10px; color: #aaa; margin-left: -2px; margin-top: -10px; }
+  .header-center { flex: 1; display: flex; align-items: center; justify-content: center; max-width: 728px; margin: 0 auto; }
+  .search-container { display: flex; flex: 1; max-width: 600px; height: 40px; }
+  .search-input {
+    flex: 1; background: #121212;
+    border: 1px solid #303030;
+    border-radius: 40px 0 0 40px;
+    padding: 0 16px; color: #f1f1f1;
+    font-size: 16px; outline: none;
+  }
+  .search-input:focus { border-color: #1c62b9; background: #000; }
+  .search-input::placeholder { color: #888; }
+  .search-btn {
+    width: 64px; background: #222222;
+    border: 1px solid #303030; border-left: none;
+    border-radius: 0 40px 40px 0; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .search-btn:hover { background: #303030; }
+  .voice-btn {
+    width: 40px; height: 40px; background: #272727;
+    border: none; border-radius: 50%; margin-left: 12px;
+    cursor: pointer; color: #f1f1f1; display: flex;
+    align-items: center; justify-content: center;
+  }
+  .voice-btn:hover { background: #3f3f3f; }
+  .header-right { display: flex; align-items: center; gap: 8px; min-width: 225px; justify-content: flex-end; }
+  .signin-btn {
+    background: transparent; color: #3ea6ff;
+    border: none; padding: 9px 15px;
+    border-radius: 18px; font-size: 14px;
+    font-weight: 500; cursor: pointer;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .signin-btn:hover { background: #263850; }
+
+  /* ===== SIDEBAR ===== */
+  .sidebar {
+    position: fixed; top: 56px; left: 0;
+    width: 240px; bottom: 0; background: #0f0f0f;
+    overflow-y: auto; padding: 12px 0;
+    scrollbar-width: thin; scrollbar-color: #717171 transparent;
+  }
+  .sidebar::-webkit-scrollbar { width: 8px; }
+  .sidebar::-webkit-scrollbar-thumb { background: #717171; border-radius: 4px; }
+  .sidebar::-webkit-scrollbar-track { background: transparent; }
+  .sidebar-section { padding: 12px 0; border-bottom: 1px solid #272727; }
+  .sidebar-item {
+    display: flex; align-items: center; gap: 24px;
+    padding: 0 24px; height: 40px; cursor: pointer;
+    border-radius: 10px; margin: 0 12px; transition: background 0.1s;
+  }
+  .sidebar-item:hover { background: #272727; }
+  .sidebar-item.active { background: #272727; font-weight: 500; }
+  .sidebar-item svg { width: 24px; height: 24px; flex-shrink: 0; }
+  .sidebar-item span { font-size: 14px; }
+  .sidebar-heading { padding: 8px 24px 4px 24px; font-size: 16px; font-weight: 500; color: #f1f1f1; }
+  .sidebar-heading.muted { color: #aaaaaa; font-size: 14px; }
+
+  /* ===== MAIN ===== */
+  .main { margin-left: 240px; margin-top: 56px; min-height: calc(100vh - 56px); }
+  .chips-bar {
+    position: sticky; top: 56px; background: #0f0f0f;
+    padding: 12px 24px; display: flex; gap: 12px;
+    overflow-x: auto; z-index: 100; scrollbar-width: none;
+  }
+  .chips-bar::-webkit-scrollbar { display: none; }
+  .chip {
+    padding: 8px 12px; background: #272727; border-radius: 8px;
+    font-size: 14px; white-space: nowrap; cursor: pointer;
+    transition: background 0.15s; color: #f1f1f1;
+  }
+  .chip:hover { background: #3f3f3f; }
+  .chip.active { background: #f1f1f1; color: #0f0f0f; }
+  
+  /* ===== VIDEO GRID ===== */
+  .content-area { padding: 24px; }
+  .video-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 16px 12px;
+  }
+  .video-card {
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+  }
+  .thumb-wrapper {
+    position: relative;
+    width: 100%;
+    padding-bottom: 56.25%; /* 16:9 Aspect Ratio */
+    border-radius: 12px;
+    overflow: hidden;
+    background: #272727;
+  }
+  .thumb-wrapper img {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+  }
+  .video-card:hover .thumb-wrapper img {
+    transform: scale(1.05);
+  }
+  .duration {
+    position: absolute;
+    bottom: 8px; right: 8px;
+    background: rgba(0,0,0,0.8);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 3px 4px;
+    border-radius: 4px;
+  }
+  .video-info {
+    display: flex;
+    margin-top: 12px;
+    gap: 12px;
+  }
+  .channel-avatar {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: #555;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+  .channel-avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .video-meta { flex: 1; min-width: 0; }
+  .video-title {
+    font-size: 14px;
+    font-weight: 500;
+    color: #f1f1f1;
+    margin-bottom: 4px;
+    line-height: 1.4;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .video-channel {
+    font-size: 12px;
+    color: #aaaaaa;
+    margin-bottom: 2px;
+  }
+  .video-stats {
+    font-size: 12px;
+    color: #aaaaaa;
+  }
+
+  /* ===== MODAL PLAYER ===== */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.9);
+    z-index: 2000;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+  }
+  .modal-overlay.active { display: flex; }
+  .modal-player {
+    width: 90vw;
+    max-width: 1280px;
+    aspect-ratio: 16/9;
+    background: #000;
+    box-shadow: 0 4px 30px rgba(0,0,0,0.5);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .modal-player iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+  }
+  .close-btn {
+    position: absolute;
+    top: 20px; right: 20px;
+    background: rgba(255,255,255,0.1);
+    border: none; color: #fff;
+    font-size: 24px;
+    width: 48px; height: 48px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.2s;
+  }
+  .close-btn:hover { background: rgba(255,255,255,0.2); }
+
+  @media (max-width: 900px) {
+    .sidebar { display: none; }
+    .main { margin-left: 0; }
+  }
+  @media (max-width: 600px) {
+    .header-center { display: none; }
+    .header-left { min-width: auto; }
+    .modal-player { width: 100vw; height: 40vh; aspect-ratio: unset; border-radius: 0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ HEADER ============ -->
+<header class="header">
+  <div class="header-left">
+    <button class="icon-btn" aria-label="Menu">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M21 6H3V5h18v1zm0 5H3v1h18v-1zm0 6H3v1h18v-1z"/></svg>
+    </button>
+    <div class="logo">
+      <svg viewBox="0 0 90 20" xmlns="http://www.w3.org/2000/svg">
+        <g>
+          <path d="M27.9727 3.12324C27.6435 1.89323 26.6768 0.926623 25.4468 0.597366C23.2197 2.24288e-07 14.285 0 14.285 0C14.285 0 5.35042 2.24288e-07 3.12323 0.597366C1.89323 0.926623 0.926623 1.89323 0.597366 3.12324C2.24288e-07 5.35042 0 10 0 10C0 10 2.24288e-07 14.6496 0.597366 16.8768C0.926623 18.1068 1.89323 19.0734 3.12323 19.4026C5.35042 20 14.285 20 14.285 20C14.285 20 23.2197 20 25.4468 19.4026C26.6768 19.0734 27.6435 18.1068 27.9727 16.8768C28.5701 14.6496 28.5701 10 28.5701 10C28.5701 10 28.5677 5.35042 27.9727 3.12324Z" fill="#FF0000"/>
+          <path d="M11.4253 14.2854L18.8477 10.0004L11.4253 5.71533V14.2854Z" fill="white"/>
+        </g>
+        <g><g id="youtube-paths_yt5">
+          <path d="M34.6024 13.0036L31.3945 1.41846H34.1932L35.3174 6.6701C35.6043 7.96361 35.8136 9.06662 35.95 9.97913H36.0323C36.1264 9.32532 36.3381 8.22937 36.665 6.68896L37.8291 1.41846H40.6278L37.3799 13.0036V18.561H34.6001V13.0036H34.6024Z" fill="white"/>
+          <path d="M41.4697 18.1937C40.9053 17.8127 40.5031 17.22 40.2632 16.4156C40.0257 15.6135 39.9058 14.5436 39.9058 13.2095V11.3886C39.9058 10.0462 40.0422 8.96205 40.315 8.13838C40.5878 7.31472 41.0135 6.71994 41.592 6.35408C42.1706 5.98822 42.9302 5.80469 43.871 5.80469C44.7976 5.80469 45.5384 5.99057 46.0981 6.36236C46.6555 6.73416 47.0647 7.32893 47.3234 8.14654C47.5821 8.96649 47.7115 10.0461 47.7115 11.3886V13.2095C47.7115 14.5436 47.5845 15.6183 47.3329 16.4251C47.0812 17.2318 46.672 17.8245 46.1075 18.2031C45.5431 18.5817 44.7764 18.771 43.8098 18.771C42.8126 18.7687 42.0342 18.5769 41.4697 18.1937ZM44.6353 16.2503C44.7905 15.8444 44.8705 15.1736 44.8705 14.2328V10.3466C44.8705 9.43137 44.7929 8.7677 44.6353 8.35332C44.4777 7.93658 44.2026 7.72938 43.8074 7.72938C43.4265 7.72938 43.156 7.93658 43.0008 8.35332C42.8432 8.77005 42.7656 9.43137 42.7656 10.3466V14.2328C42.7656 15.1736 42.8408 15.8467 42.9912 16.2503C43.1416 16.654 43.4123 16.8558 43.8074 16.8558C44.2026 16.8558 44.4777 16.654 44.6353 16.2503Z" fill="white"/>
+          <path d="M56.8154 18.5634H54.6094L54.3643 17.03H54.3037C53.7039 18.1871 52.8042 18.7656 51.6047 18.7656C50.7739 18.7656 50.1585 18.4928 49.7607 17.9496C49.3629 17.4039 49.1652 16.5526 49.1652 15.3939V6.03751H51.9852V15.2308C51.9852 15.7906 52.0461 16.188 52.1679 16.4256C52.2897 16.6631 52.4915 16.783 52.7732 16.783C53.0127 16.783 53.2405 16.7092 53.4566 16.5594C53.6727 16.4096 53.8293 16.2168 53.9291 15.9792V6.03516H56.8154V18.5634Z" fill="white"/>
+          <path d="M64.4755 3.68758H61.6953V18.5629H58.9371V3.68758H56.1569V1.42041H64.4755V3.68758Z" fill="white"/>
+          <path d="M71.2768 18.5634H69.0708L68.8257 17.03H68.7651C68.1654 18.1871 67.2657 18.7656 66.0662 18.7656C65.2353 18.7656 64.62 18.4928 64.2222 17.9496C63.8244 17.4039 63.6267 16.5526 63.6267 15.3939V6.03751H66.4467V15.2308C66.4467 15.7906 66.5075 16.188 66.6294 16.4256C66.7512 16.6631 66.953 16.783 67.2347 16.783C67.4741 16.783 67.7019 16.7092 67.918 16.5594C68.1341 16.4096 68.2907 16.2168 68.3905 15.9792V6.03516H71.2768V18.5634Z" fill="white"/>
+          <path d="M80.609 8.0387C80.4373 7.24844 80.1621 6.67683 79.7812 6.32149C79.4003 5.96614 78.8757 5.78846 78.2078 5.78846C77.6904 5.78846 77.2059 5.93353 76.7567 6.22598C76.3075 6.51843 75.9594 6.90641 75.7145 7.39123H75.6937V0.785645H72.9773V18.5608H75.3056L75.5925 17.3755H75.6539C75.8724 17.7985 76.1993 18.1305 76.6344 18.3777C77.0695 18.6225 77.5613 18.7461 78.1017 18.7461C79.0682 18.7461 79.7779 18.2969 80.2307 17.4007C80.6835 16.5018 80.9099 15.1326 80.9099 13.2905V11.3859C80.9099 10.0253 80.7781 8.82944 80.609 8.0387Z" fill="white"/>
+          <path d="M78.0202 13.1292C78.0202 14.0244 77.9833 14.7324 77.9095 15.2529C77.8357 15.7735 77.7116 16.1427 77.5346 16.3586C77.3577 16.5756 77.1147 16.684 76.8043 16.684C76.5666 16.684 76.3463 16.6285 76.1434 16.5174C75.9405 16.4063 75.7768 16.2407 75.6546 16.0205V8.99543C75.7477 8.66255 75.9069 8.39021 76.1327 8.17731C76.3584 7.96441 76.6051 7.85796 76.8704 7.85796C77.1714 7.85796 77.4007 7.97076 77.5583 8.19532C77.7159 8.41988 77.8237 8.80151 77.8839 9.33949C77.944 9.87747 77.9741 10.6368 77.9741 11.6198V13.1292H78.0202Z" fill="white"/>
+          <path d="M84.8657 13.8712C84.8657 14.6759 84.8892 15.2777 84.9363 15.6794C84.9833 16.081 85.082 16.3707 85.2324 16.5527C85.3827 16.7324 85.6121 16.8234 85.9206 16.8234C86.3306 16.8234 86.6145 16.6635 86.7701 16.3437C86.9257 16.0239 87.0093 15.4976 87.0211 14.7648L89.4539 14.9085C89.4671 15.0136 89.4737 15.1596 89.4737 15.3435C89.4737 16.5394 89.1468 17.439 88.4955 18.04C87.8441 18.641 86.9355 18.9424 85.7718 18.9424C84.3944 18.9424 83.4323 18.5098 82.8854 17.6469C82.3385 16.7817 82.0651 15.4628 82.0651 13.6877V11.5631C82.0651 9.73099 82.3489 8.38859 82.9166 7.53358C83.4843 6.67858 84.4643 6.25195 85.8583 6.25195C86.8192 6.25195 87.5575 6.42727 88.0753 6.77789C88.593 7.12852 88.9544 7.68213 89.1621 8.43748C89.3697 9.19283 89.4737 10.2487 89.4737 11.6026V13.6877H84.8657V13.8712zM85.2231 8.42163C85.082 8.59695 84.9861 8.88487 84.9363 9.28779C84.8864 9.69071 84.861 10.2952 84.861 11.1037V12.0185H86.7756V11.1037C86.7756 10.3093 86.7486 9.70476 86.6962 9.28779C86.6438 8.87083 86.5456 8.58056 86.4024 8.41845C86.2592 8.25635 86.0396 8.17483 85.7433 8.17483C85.4469 8.17483 85.3619 8.24632 85.2231 8.42163z" fill="white"/>
+        </g></g>
+      </svg>
+      <span class="country-code">GB</span>
+    </div>
+  </div>
+  <div class="header-center">
+    <div class="search-container">
+      <input class="search-input" type="text" placeholder="Search" />
+      <button class="search-btn" aria-label="Search">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M20.87 20.17l-5.59-5.59C16.35 13.35 17 11.75 17 10c0-3.87-3.13-7-7-7s-7 3.13-7 7 3.13 7 7 7c1.75 0 3.35-.65 4.58-1.71l5.59 5.59.7-.71zM10 16c-3.31 0-6-2.69-6-6s2.69-6 6-6 6 2.69 6 6-2.69 6-6 6z"/></svg>
+      </button>
+    </div>
+    <button class="voice-btn" aria-label="Search with your voice">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.91-3c-.49 0-.9.36-.98.85C16.52 14.2 14.47 16 12 16s-4.52-1.8-4.93-4.15c-.08-.49-.49-.85-.98-.85-.61 0-1.09.54-1 1.14.49 3 2.89 5.35 5.91 5.78V20c0 .55.45 1 1 1s1-.45 1-1v-2.08c3.02-.43 5.42-2.78 5.91-5.78.1-.6-.39-1.14-1-1.14z"/></svg>
+    </button>
+  </div>
+  <div class="header-right">
+    <button class="icon-btn" aria-label="Create">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M14 13h-3v3H9v-3H6v-2h3V8h2v3h3v2zm3-7H3v12h14v-6.39l4 1.83V8.56l-4 1.83V6m1-1v3.83L22 7v8l-4-1.83V19H2V5h16z"/></svg>
+    </button>
+    <button class="icon-btn" aria-label="Notifications">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M10 20h4c0 1.1-.9 2-2 2s-2-.9-2-2zm10-2.65V19H4v-1.65l2-1.88v-5.15C6 7.4 7.56 5.1 10 4.34v-.38c0-1.42 1.49-2.5 2.99-1.76.65.32 1.01 1.03 1.01 1.76v.39c2.44.75 4 3.06 4 5.98v5.15l2 1.87zm-1 .42l-2-1.88v-5.47c0-2.47-1.19-4.36-3.13-5.1-1.26-.53-2.64-.5-3.84.03C8.15 6.11 7 7.99 7 10.42v5.47l-2 1.88V18h14v-.23z"/></svg>
+    </button>
+    <button class="signin-btn">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+      Sign in
+    </button>
+  </div>
+</header>
+
+<!-- ============ SIDEBAR ============ -->
+<aside class="sidebar">
+  <div class="sidebar-section">
+    <div class="sidebar-item active">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 4l-9 7v9h6v-6h6v6h6v-9l-9-7z"/></svg>
+      <span>Home</span>
+    </div>
+    <div class="sidebar-item">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 14.65v-5.3L15 12l-5 2.65zm7.77-4.33c-.77-.32-1.2-.5-1.2-.5L18 9c.46-.32.65-.91.46-1.44l-.31-.83c-.19-.53-.74-.86-1.3-.81L13 6.5s-.36-.46-.83-.99L11 4.5c-.4-.43-1.04-.51-1.53-.18l-.74.51c-.49.33-.66.96-.41 1.49l.43.91c-.18.13-.41.3-.71.5L7 8c-.5.2-.78.74-.65 1.26l.32 1.11c.13.52.62.88 1.16.86l1.86-.06c.27.41.51.77.7 1.05l-1.36 1.71c-.32.4-.29.97.07 1.34l.59.59c.36.36.93.39 1.34.07l1.71-1.36c.28.19.64.43 1.05.7l-.06 1.86c-.02.54.34 1.03.86 1.16l1.11.32c.52.13 1.06-.15 1.26-.65l1.07-2.84s.18-.43.5-1.2c.32-.77.6-1.32.6-1.32.31-.49.18-1.13-.31-1.44l-.84-.55c-.49-.31-1.13-.18-1.44.31l-.55.84z"/></svg>
+      <span>Shorts</span>
+    </div>
+    <div class="sidebar-item">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 18v-6l5 3-5 3zm7-15H7v1h10V3zm3 3H4v1h16V6zm2 3H2v12h20V9zM3 10h18v10H3V10z"/></svg>
+      <span>Subscriptions</span>
+    </div>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-heading">You ›</div>
+    <div class="sidebar-item">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M14.97 16.95L10 13.87V7h2v5.76l4.03 2.49-1.06 1.7zM12 3a9 9 0 1 0 .001 18.001A9 9 0 0 0 12 3z"/></svg>
+      <span>History</span>
+    </div>
+    <div class="sidebar-item">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M22 7H2v1h20V7zm-9 5H2v-1h11v1zm0 4H2v-1h11v1zm2 3v-8l7 4-7 4z"/></svg>
+      <span>Playlists</span>
+    </div>
+    <div class="sidebar-item">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 8l6 4-6 4V8zm11-5v18H3V3h18zm-1 1H4v16h16V4z"/></svg>
+      <span>Your videos</span>
+    </div>
+    <div class="sidebar-item">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M11 7l6 3.5-6 3.5V7zm7 13H4V6H3v15h15v-1zm3-2H6V3h15v15zM7 17h13V4H7v13z"/></svg>
+      <span>Watch later</span>
+    </div>
+    <div class="sidebar-item">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.77 11h-4.23l1.52-4.94C16.38 5.03 15.54 4 14.38 4c-.58 0-1.14.24-1.52.65L7 11H3v10h4h1h9.43c1.06 0 1.98-.67 2.19-1.61l1.34-6C21.23 12.15 20.18 11 18.77 11zM7 20H4v-8h3v8zm12.98-6.83l-1.34 6c-.1.48-.61.83-1.21.83H8v-8.61l5.6-6.06c.19-.21.48-.33.78-.33.27 0 .5.11.64.3.07.1.15.26.09.47l-1.52 4.94L13.18 12h1.35h4.23c.41 0 .8.17 1.03.46.12.15.25.4.18.71z"/></svg>
+      <span>Liked videos</span>
+    </div>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-heading">Explore</div>
+    <div class="sidebar-item">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M15 7.59L11.7 11l-1.7-1.7L8.59 10.7 11.7 13.8 16 9.5 15 7.59zM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></svg>
+      <span>Trending</span>
+    </div>
+    <div class="sidebar-item">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 14h4v-4H3v4zm0 5h4v-4H3v4zM3 9h4V5H3v4zm5 5h13v-4H8v4zm0 5h13v-4H8v4zM8 5v4h13V5H8z"/></svg>
+      <span>Music</span>
+    </div>
+    <div class="sidebar-item">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 6h-7.59l3.29-3.29L16 1l-4 4-4-4-.71.71L10.59 6H3c-1.1 0-2 .89-2 2v12c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.11-.9-2-2-2zm0 14H3V8h18v12zM9 14v3H8v-3H7v4h2v-1h1v-3H9zm3 0v3h-1v-3h-1v4h3v-4h-1zm3-1l-1 2 1 2h1l-1-2 1-2h-1z"/></svg>
+      <span>Gaming</span>
+    </div>
+    <div class="sidebar-item">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18 5v14H6V5h12m0-2H6c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM7 11h3v3H7v-3zm5 0h3v3h-3v-3zM7 7h3v3H7V7zm5 0h3v3h-3V7z"/></svg>
+      <span>News</span>
+    </div>
+    <div class="sidebar-item">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.05 8.65L13 11l1.39 1.39 3.61-3.61L13 4.15 11.61 5.54 14.06 8H4v2h11.05zm6.95 5.35l-2.39 2.39L16.05 14H4v2h12.05l-2.39 2.39L15.05 19l4.95-5z"/></svg>
+      <span>Sports</span>
+    </div>
+    <div class="sidebar-item">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18 3v2h-2v2h-2V5h-2V3h2V1h2v2h2zM8.5 7c.83 0 1.5-.67 1.5-1.5S9.33 4 8.5 4 7 4.67 7 5.5 7.67 7 8.5 7zM20 11h-3v2h-2v-2H9v2H7v-2H4v9h16v-9zm-8-7.5c0-.28-.22-.5-.5-.5s-.5.22-.5.5.22.5.5.5.5-.22.5-.5z"/></svg>
+      <span>Learning</span>
+    </div>
+  </div>
+</aside>
+
+<!-- ============ MAIN ============ -->
+<main class="main">
+  <div class="chips-bar">
+    <div class="chip active">All</div>
+    <div class="chip">Gaming</div>
+    <div class="chip">Music</div>
+    <div class="chip">Live</div>
+    <div class="chip">Mixes</div>
+    <div class="chip">Computer programming</div>
+    <div class="chip">Playlists</div>
+    <div class="chip">JavaScript</div>
+    <div class="chip">Web development</div>
+    <div class="chip">Recently uploaded</div>
+    <div class="chip">Watched</div>
+    <div class="chip">New to you</div>
+    <div class="chip">Roblox</div>
+    <div class="chip">Lo-fi</div>
+  </div>
+
+  <div class="content-area">
+    <div class="video-grid" id="videoGrid">
+      <!-- Hardcoded Video 1 -->
+      <div class="video-card" onclick="playVideo('dQw4w9WgXcQ')">
+        <div class="thumb-wrapper">
+          <img src="https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg" loading="lazy">
+          <span class="duration">3:33</span>
+        </div>
+        <div class="video-info">
+          <div class="channel-avatar">
+            <img src="https://yt3.ggpht.com/ytc/AIdro_kdJ5XCPdSU37PfY1bIVm3F3vK0IQNTB6ZfWm6JTrsVQA=s88-c-k-c0x00ffffff-no-rj" alt="Rick Astley">
+          </div>
+          <div class="video-meta">
+            <div class="video-title">Rick Astley - Never Gonna Give You Up (Official Music Video)</div>
+            <div class="video-channel">Rick Astley</div>
+            <div class="video-stats">1.5B views • 14 years ago</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hardcoded Video 2 -->
+      <div class="video-card" onclick="playVideo('9bZkp7q19f0')">
+        <div class="thumb-wrapper">
+          <img src="https://i.ytimg.com/vi/9bZkp7q19f0/hqdefault.jpg" loading="lazy">
+          <span class="duration">4:13</span>
+        </div>
+        <div class="video-info">
+          <div class="channel-avatar">
+            <img src="https://yt3.ggpht.com/ytc/AIdro_kdJ5XCPdSU37PfY1bIVm3F3vK0IQNTB6ZfWm6JTrsVQA=s88-c-k-c0x00ffffff-no-rj" alt="PSY">
+          </div>
+          <div class="video-meta">
+            <div class="video-title">PSY - GANGNAM STYLE (강남스타일) M/V</div>
+            <div class="video-channel">officialpsy</div>
+            <div class="video-stats">4.9B views • 12 years ago</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hardcoded Video 3 -->
+      <div class="video-card" onclick="playVideo('kJQP7kiw5Fk')">
+        <div class="thumb-wrapper">
+          <img src="https://i.ytimg.com/vi/kJQP7kiw5Fk/hqdefault.jpg" loading="lazy">
+          <span class="duration">4:42</span>
+        </div>
+        <div class="video-info">
+          <div class="channel-avatar">
+            <img src="https://yt3.ggpht.com/ytc/AIdro_kdJ5XCPdSU37PfY1bIVm3F3vK0IQNTB6ZfWm6JTrsVQA=s88-c-k-c0x00ffffff-no-rj" alt="Luis Fonsi">
+          </div>
+          <div class="video-meta">
+            <div class="video-title">Luis Fonsi - Despacito ft. Daddy Yankee</div>
+            <div class="video-channel">LuisFonsiVEVO</div>
+            <div class="video-stats">8.2B views • 7 years ago</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hardcoded Video 4 -->
+      <div class="video-card" onclick="playVideo('JGwWNGJdvx8')">
+        <div class="thumb-wrapper">
+          <img src="https://i.ytimg.com/vi/JGwWNGJdvx8/hqdefault.jpg" loading="lazy">
+          <span class="duration">3:54</span>
+        </div>
+        <div class="video-info">
+          <div class="channel-avatar">
+            <img src="https://yt3.ggpht.com/ytc/AIdro_kdJ5XCPdSU37PfY1bIVm3F3vK0IQNTB6ZfWm6JTrsVQA=s88-c-k-c0x00ffffff-no-rj" alt="Ed Sheeran">
+          </div>
+          <div class="video-meta">
+            <div class="video-title">Ed Sheeran - Shape of You (Official Music Video)</div>
+            <div class="video-channel">Ed Sheeran</div>
+            <div class="video-stats">6.1B views • 8 years ago</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hardcoded Video 5 -->
+      <div class="video-card" onclick="playVideo('OPf0YbXqDm0')">
+        <div class="thumb-wrapper">
+          <img src="https://i.ytimg.com/vi/OPf0YbXqDm0/hqdefault.jpg" loading="lazy">
+          <span class="duration">4:23</span>
+        </div>
+        <div class="video-info">
+          <div class="channel-avatar">
+            <img src="https://yt3.ggpht.com/ytc/AIdro_kdJ5XCPdSU37PfY1bIVm3F3vK0IQNTB6ZfWm6JTrsVQA=s88-c-k-c0x00ffffff-no-rj" alt="Mark Ronson">
+          </div>
+          <div class="video-meta">
+            <div class="video-title">Mark Ronson - Uptown Funk (Official Video) ft. Bruno Mars</div>
+            <div class="video-channel">Mark Ronson</div>
+            <div class="video-stats">4.7B views • 9 years ago</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hardcoded Video 6 -->
+      <div class="video-card" onclick="playVideo('RgKAFK5djSk')">
+        <div class="thumb-wrapper">
+          <img src="https://i.ytimg.com/vi/RgKAFK5djSk/hqdefault.jpg" loading="lazy">
+          <span class="duration">3:57</span>
+        </div>
+        <div class="video-info">
+          <div class="channel-avatar">
+            <img src="https://yt3.ggpht.com/ytc/AIdro_kdJ5XCPdSU37PfY1bIVm3F3vK0IQNTB6ZfWm6JTrsVQA=s88-c-k-c0x00ffffff-no-rj" alt="Wiz Khalifa">
+          </div>
+          <div class="video-meta">
+            <div class="video-title">Wiz Khalifa - See You Again ft. Charlie Puth [Official Video] Furious 7</div>
+            <div class="video-channel">Wiz Khalifa</div>
+            <div class="video-stats">5.9B views • 9 years ago</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hardcoded Video 7 -->
+      <div class="video-card" onclick="playVideo('fJ9rUzIMcZQ')">
+        <div class="thumb-wrapper">
+          <img src="https://i.ytimg.com/vi/fJ9rUzIMcZQ/hqdefault.jpg" loading="lazy">
+          <span class="duration">5:59</span>
+        </div>
+        <div class="video-info">
+          <div class="channel-avatar">
+            <img src="https://yt3.ggpht.com/ytc/AIdro_kdJ5XCPdSU37PfY1bIVm3F3vK0IQNTB6ZfWm6JTrsVQA=s88-c-k-c0x00ffffff-no-rj" alt="Queen">
+          </div>
+          <div class="video-meta">
+            <div class="video-title">Queen – Bohemian Rhapsody (Official Video Remastered)</div>
+            <div class="video-channel">Queen Official</div>
+            <div class="video-stats">1.6B views • 15 years ago</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hardcoded Video 8 -->
+      <div class="video-card" onclick="playVideo('2Vv-BfVoq4g')">
+        <div class="thumb-wrapper">
+          <img src="https://i.ytimg.com/vi/2Vv-BfVoq4g/hqdefault.jpg" loading="lazy">
+          <span class="duration">4:41</span>
+        </div>
+        <div class="video-info">
+          <div class="channel-avatar">
+            <img src="https://yt3.ggpht.com/ytc/AIdro_kdJ5XCPdSU37PfY1bIVm3F3vK0IQNTB6ZfWm6JTrsVQA=s88-c-k-c0x00ffffff-no-rj" alt="Ed Sheeran">
+          </div>
+          <div class="video-meta">
+            <div class="video-title">Ed Sheeran - Perfect (Official Music Video)</div>
+            <div class="video-channel">Ed Sheeran</div>
+            <div class="video-stats">3.6B views • 7 years ago</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hardcoded Video 9 -->
+      <div class="video-card" onclick="playVideo('pRpeEdMmmQ0')">
+        <div class="thumb-wrapper">
+          <img src="https://i.ytimg.com/vi/pRpeEdMmmQ0/hqdefault.jpg" loading="lazy">
+          <span class="duration">3:31</span>
+        </div>
+        <div class="video-info">
+          <div class="channel-avatar">
+            <img src="https://yt3.ggpht.com/ytc/AIdro_kdJ5XCPdSU37PfY1bIVm3F3vK0IQNTB6ZfWm6JTrsVQA=s88-c-k-c0x00ffffff-no-rj" alt="Shakira">
+          </div>
+          <div class="video-meta">
+            <div class="video-title">Shakira - Waka Waka (This Time for Africa) (The Official 2010 FIFA World Cup™ Song)</div>
+            <div class="video-channel">shakiraVEVO</div>
+            <div class="video-stats">3.5B views • 14 years ago</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hardcoded Video 10 -->
+      <div class="video-card" onclick="playVideo('CevxZvSJLk8')">
+        <div class="thumb-wrapper">
+          <img src="https://i.ytimg.com/vi/CevxZvSJLk8/hqdefault.jpg" loading="lazy">
+          <span class="duration">3:46</span>
+        </div>
+        <div class="video-info">
+          <div class="channel-avatar">
+            <img src="https://yt3.ggpht.com/ytc/AIdro_kdJ5XCPdSU37PfY1bIVm3F3vK0IQNTB6ZfWm6JTrsVQA=s88-c-k-c0x00ffffff-no-rj" alt="Katy Perry">
+          </div>
+          <div class="video-meta">
+            <div class="video-title">Katy Perry - Roar (Official)</div>
+            <div class="video-channel">Katy Perry</div>
+            <div class="video-stats">3.7B views • 11 years ago</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hardcoded Video 11 -->
+      <div class="video-card" onclick="playVideo('09R8_2nJtjg')">
+        <div class="thumb-wrapper">
+          <img src="https://i.ytimg.com/vi/09R8_2nJtjg/hqdefault.jpg" loading="lazy">
+          <span class="duration">5:01</span>
+        </div>
+        <div class="video-info">
+          <div class="channel-avatar">
+            <img src="https://yt3.ggpht.com/ytc/AIdro_kdJ5XCPdSU37PfY1bIVm3F3vK0IQNTB6ZfWm6JTrsVQA=s88-c-k-c0x00ffffff-no-rj" alt="Maroon 5">
+          </div>
+          <div class="video-meta">
+            <div class="video-title">Maroon 5 - Sugar (Official Music Video)</div>
+            <div class="video-channel">Maroon 5</div>
+            <div class="video-stats">3.9B views • 9 years ago</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hardcoded Video 12 -->
+      <div class="video-card" onclick="playVideo('YQHsXMglC9A')">
+        <div class="thumb-wrapper">
+          <img src="https://i.ytimg.com/vi/YQHsXMglC9A/hqdefault.jpg" loading="lazy">
+          <span class="duration">6:07</span>
+        </div>
+        <div class="video-info">
+          <div class="channel-avatar">
+            <img src="https://yt3.ggpht.com/ytc/AIdro_kdJ5XCPdSU37PfY1bIVm3F3vK0IQNTB6ZfWm6JTrsVQA=s88-c-k-c0x00ffffff-no-rj" alt="Adele">
+          </div>
+          <div class="video-meta">
+            <div class="video-title">Adele - Hello (Official Music Video)</div>
+            <div class="video-channel">Adele</div>
+            <div class="video-stats">3.4B views • 9 years ago</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- ============ VIDEO MODAL ============ -->
+<div class="modal-overlay" id="videoModal" onclick="closeVideo(event)">
+  <button class="close-btn" onclick="closeVideo(event)">✕</button>
+  <div class="modal-player" onclick="event.stopPropagation()">
+    <iframe id="videoPlayer" src="" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+  </div>
+</div>
+
+<script>
+  // Video Modal Functions
+  function playVideo(id) {
+    const modal = document.getElementById('videoModal');
+    const player = document.getElementById('videoPlayer');
+    
+    // Add autoplay=1 to auto play, and vq=hd1080 to request highest quality
+    player.src = `https://www.youtube.com/embed/${id}?autoplay=1&vq=hd1080&rel=0`;
+    modal.classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeVideo(event) {
+    // Only close if clicking the overlay or the close button
+    if (event.target.classList.contains('modal-overlay') || event.target.classList.contains('close-btn')) {
+      const modal = document.getElementById('videoModal');
+      const player = document.getElementById('videoPlayer');
+      
+      player.src = ''; // Stop the video immediately
+      modal.classList.remove('active');
+      document.body.style.overflow = 'auto';
+    }
+  }
+
+  // Chip toggle
+  const chips = document.querySelectorAll('.chip');
+  chips.forEach(chip => {
+    chip.addEventListener('click', () => {
+      chips.forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+    });
+  });
+
+  // Sidebar item toggle
+  const items = document.querySelectorAll('.sidebar-item');
+  items.forEach(item => {
+    item.addEventListener('click', () => {
+      items.forEach(i => i.classList.remove('active'));
+      item.classList.add('active');
+    });
+  });
+
+  // Close modal with Escape key
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      const modal = document.getElementById('videoModal');
+      if (modal.classList.contains('active')) {
+        const fakeEvent = { target: modal };
+        closeVideo(fakeEvent);
+      }
+    }
+  });
+</script>
+
+</body>
+</html>
